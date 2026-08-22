@@ -15,7 +15,11 @@ async function request(path, options = {}) {
     let message = `Request failed (${response.status})`;
     try {
       const body = await response.json();
-      message = body.detail || message;
+      if (Array.isArray(body.detail)) {
+        message = body.detail.map((item) => item.msg || 'Invalid value').join('. ');
+      } else if (typeof body.detail === 'string') {
+        message = body.detail;
+      }
     } catch {
       // Keep the HTTP status when the response is not JSON.
     }

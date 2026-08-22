@@ -48,8 +48,8 @@ export default function Signup() {
     }
     if (!form.password) {
       e.password = 'Password is required.';
-    } else if (form.password.length < 6) {
-      e.password = 'Password must be at least 6 characters.';
+    } else if (form.password.length < 8) {
+      e.password = 'Password must be at least 8 characters.';
     }
     if (form.confirmPassword !== form.password) {
       e.confirmPassword = 'Passwords do not match.';
@@ -178,7 +178,7 @@ export default function Signup() {
                 id="signup-password"
                 type="password"
                 className={`input${errors.password ? ' invalid' : ''}`}
-                placeholder="At least 6 characters"
+                placeholder="At least 8 characters"
                 value={form.password}
                 onChange={(e) => update('password', e.target.value)}
               />
