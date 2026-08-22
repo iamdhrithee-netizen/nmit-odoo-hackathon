@@ -13,6 +13,18 @@ class EmployeeUpdate(BaseModel):
     profile_picture: str | None = None
 
 
+class EmployeeCreate(BaseModel):
+    email: str
+    password: str = Field(min_length=8, max_length=128)
+    first_name: str
+    last_name: str
+    phone: str | None = None
+    address: str | None = None
+    department: str
+    designation: str
+    joining_date: date
+
+
 class EmployeeResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

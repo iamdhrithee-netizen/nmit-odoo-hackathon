@@ -10,6 +10,7 @@
    ============================================================ */
 
 import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import Card from '../../components/Card';
 import StatCard from '../../components/StatCard';
 import StatusBadge from '../../components/StatusBadge';
@@ -31,8 +32,11 @@ import {
   recentActivity,
   getGreeting,
 } from '../../data/mockData';
+import { api } from '../../data/api';
 
 export default function AdminDashboard() {
+  const [dashboard, setDashboard] = useState(null);
+  useEffect(() => { api.adminDashboard().then(setDashboard).catch(() => {}); }, []);
   const pending = allLeaveRequests.filter((l) => l.status === 'Pending');
   const maxBar = Math.max(
     ...attendanceOverview.map((m) => m.onTime + m.late + m.absent)
@@ -51,10 +55,10 @@ export default function AdminDashboard() {
 
       {/* Stats */}
       <div className="stats-grid">
-        <StatCard label="Total Employees" value={adminTodayStats.totalEmployees} icon={<UsersIcon size={18} />} tone="accent" trend="up" trendLabel="+1 this month" />
-        <StatCard label="Present Today" value={adminTodayStats.presentToday} icon={<CheckCircleIcon size={18} />} tone="success" />
-        <StatCard label="On Leave" value={adminTodayStats.onLeaveToday} icon={<PlaneIcon size={18} />} tone="info" />
-        <StatCard label="Pending Requests" value={pending.length} icon={<FileTextIcon size={18} />} tone="warning" />
+        <StatCard label="Total Employees" value={dashboard?.total_employees ?? adminTodayStats.totalEmployees} icon={<UsersIcon size={18} />} tone="accent" trend="up" trendLabel="live database" />
+        <StatCard label="Present Today" value={dashboard?.present_today ?? adminTodayStats.presentToday} icon={<CheckCircleIcon size={18} />} tone="success" />
+        <StatCard label="On Leave" value={dashboard?.on_leave_today ?? adminTodayStats.onLeaveToday} icon={<PlaneIcon size={18} />} tone="info" />
+        <StatCard label="Pending Requests" value={dashboard?.pending_leave ?? pending.length} icon={<FileTextIcon size={18} />} tone="warning" />
       </div>
 
       {/* Quick actions */}

@@ -13,6 +13,17 @@ from app.schemas.leave import LeaveRequestCreate, LeaveResponse, LeaveReview
 router = APIRouter(prefix="/api/leave", tags=["leave"])
 
 
+@router.get("/me/balance")
+def get_my_leave_balance(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    employee = _employee_for_user(db, current_user)
+    approved = db.execute(select(LeaveRequest.start_date, LeaveRequest.end_date).where(LeaveRequest.employee_id == employee.id, LeaveRequest.status == "APPROVED")).all()
+    used = sum((end - start).days + 1 for start, end in approved)
+    return {"total": 24, "used": used, "remaining": max(0, 24 - used)}
+
+
 @router.post("", response_model=LeaveResponse, status_code=status.HTTP_201_CREATED)
 def submit_leave(
     request: LeaveRequestCreate,

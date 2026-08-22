@@ -14,6 +14,7 @@ import {
   PlaneIcon,
   WalletIcon,
   UsersIcon,
+  FileTextIcon,
 } from './Icons';
 import Avatar from './Avatar';
 import { pendingLeaveCount } from '../data/mockData';
@@ -24,6 +25,7 @@ const EMPLOYEE_LINKS = [
   { to: '/employee/attendance', label: 'Attendance', icon: CalendarIcon },
   { to: '/employee/leave', label: 'Leave', icon: PlaneIcon },
   { to: '/employee/payroll', label: 'Payroll', icon: WalletIcon },
+  { to: '/employee/documents', label: 'Documents', icon: FileTextIcon },
 ];
 
 const ADMIN_LINKS = [

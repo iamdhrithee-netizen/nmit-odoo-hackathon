@@ -20,6 +20,15 @@ def get_my_payroll(
     return _payroll_for_employee(db, employee.id)
 
 
+@router.get("/me/history", response_model=list[PayrollResponse])
+def get_my_payroll_history(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[Payroll]:
+    employee = _employee_for_user(db, current_user)
+    return list(db.scalars(select(Payroll).where(Payroll.employee_id == employee.id).order_by(Payroll.year.desc(), Payroll.month.desc())).all())
+
+
 @router.get("", response_model=list[PayrollResponse])
 def list_payroll(
     db: Session = Depends(get_db),

@@ -6,19 +6,28 @@
    - "Download Payslip" is UI-only for now (shows a notice)
    ============================================================ */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Card from '../../components/Card';
 import Button from '../../components/Button';
 import StatusBadge from '../../components/StatusBadge';
 import DataTable from '../../components/DataTable';
 import { DownloadIcon } from '../../components/Icons';
 import { currentEmployee, myPayslips, formatCurrency } from '../../data/mockData';
+import { api } from '../../data/api';
 
 export default function EmployeePayroll() {
   const [notice, setNotice] = useState('');
+  const [payroll, setPayroll] = useState(null);
+  const [history, setHistory] = useState([]);
+  useEffect(() => {
+    Promise.all([api.myPayroll(), api.myPayrollHistory()]).then(([current, all]) => {
+      setPayroll(current);
+      setHistory(all);
+    }).catch(() => {});
+  }, []);
 
-  const salary = currentEmployee.salary;
-  const net = salary.basic + salary.allowances - salary.deductions;
+  const salary = payroll || { basic_salary: currentEmployee.salary.basic, allowances: currentEmployee.salary.allowances, deductions: currentEmployee.salary.deductions };
+  const net = payroll ? Number(payroll.net_salary) : salary.basic_salary + salary.allowances - salary.deductions;
 
   function handleDownload(row) {
     // UI only — later this calls GET /api/payslips/:id/download
@@ -31,15 +40,15 @@ export default function EmployeePayroll() {
       <div className="salary-summary mb-20">
         <div className="salary-block">
           <p className="salary-block-label">Basic Salary</p>
-          <p className="salary-block-value">{formatCurrency(salary.basic)}</p>
+          <p className="salary-block-value">{formatCurrency(Number(salary.basic_salary))}</p>
         </div>
         <div className="salary-block">
           <p className="salary-block-label">Allowances</p>
-          <p className="salary-block-value">{formatCurrency(salary.allowances)}</p>
+          <p className="salary-block-value">{formatCurrency(Number(salary.allowances))}</p>
         </div>
         <div className="salary-block">
           <p className="salary-block-label">Deductions</p>
-          <p className="salary-block-value">− {formatCurrency(salary.deductions)}</p>
+          <p className="salary-block-value">− {formatCurrency(Number(salary.deductions))}</p>
         </div>
         <div className="salary-block accent">
           <p className="salary-block-label">Net Monthly Salary</p>
@@ -81,7 +90,7 @@ export default function EmployeePayroll() {
               ),
             },
           ]}
-          rows={myPayslips}
+          rows={history.length ? history.map((row) => ({ ...row, month: `${row.month}/${row.year}`, basic: Number(row.basic_salary), allowances: Number(row.allowances), deductions: Number(row.deductions), net: Number(row.net_salary), status: 'Current' })) : myPayslips}
           rowKey={(r) => r.id}
           emptyTitle="No payslips yet"
         />

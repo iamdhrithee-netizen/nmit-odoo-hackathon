@@ -58,6 +58,7 @@ function headingFor(pathname) {
     '/employee/attendance': ['Attendance', 'Your attendance for this month.'],
     '/employee/leave': ['Leave', 'Apply for leave and track your requests.'],
     '/employee/payroll': ['Payroll', 'Your salary details and payslip history.'],
+    '/employee/documents': ['Documents', 'Your stored document references.'],
     '/admin/dashboard': ['Dashboard', "Here's your workforce overview."],
     '/admin/employees': ['Employees', 'Manage everyone in your organization.'],
     '/admin/attendance': ['Attendance', 'Company-wide attendance at a glance.'],

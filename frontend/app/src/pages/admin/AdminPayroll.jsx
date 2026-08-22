@@ -5,7 +5,7 @@
    - Edits recompute Net instantly (demo state)
    ============================================================ */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Card from '../../components/Card';
 import Button from '../../components/Button';
 import Modal from '../../components/Modal';
@@ -14,12 +14,16 @@ import DataTable from '../../components/DataTable';
 import StatCard from '../../components/StatCard';
 import { EditIcon, WalletIcon, TrendingUpIcon, ClockIcon } from '../../components/Icons';
 import { payrollRows as seedRows, payrollStats, formatCurrency } from '../../data/mockData';
+import { api } from '../../data/api';
 
 export default function AdminPayroll() {
   const [rows, setRows] = useState(seedRows);
   const [editing, setEditing] = useState(null); // row being edited
   const [form, setForm] = useState({ basic: 0, allowances: 0, deductions: 0 });
   const [banner, setBanner] = useState('');
+  useEffect(() => {
+    api.allPayroll().then((data) => setRows(data.map((r) => ({ ...r, name: `Employee #${r.employee_id}`, employeeId: r.employee_id, basic: Number(r.basic_salary), net: Number(r.net_salary), status: 'Current' })))).catch(() => {});
+  }, []);
 
   // Live stats recomputed after edits
   const stats = {
@@ -46,20 +50,13 @@ export default function AdminPayroll() {
 
   function handleSave(e) {
     e.preventDefault();
-    // Demo only — later: PUT /api/payroll/:employeeId
-    setRows((prev) =>
-      prev.map((r) =>
-        r.id === editing.id
-          ? {
-              ...r,
-              ...form,
-              net: form.basic + form.allowances - form.deductions,
-            }
-          : r
-      )
-    );
-    setBanner(`✅ Updated salary for ${editing.name}.`);
-    setEditing(null);
+    api.updatePayroll(editing.employee_id || editing.employeeId, { basic_salary: form.basic, allowances: form.allowances, deductions: form.deductions })
+      .then((updated) => {
+        setRows((prev) => prev.map((r) => r.id === editing.id ? { ...r, basic: Number(updated.basic_salary), allowances: Number(updated.allowances), deductions: Number(updated.deductions), net: Number(updated.net_salary) } : r));
+        setBanner('Salary updated.');
+        setEditing(null);
+      })
+      .catch((error) => setBanner(error.message));
   }
 
   return (

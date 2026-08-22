@@ -5,6 +5,8 @@ from app.database import Base, engine
 from app.routes.auth import router as auth_router
 from app.routes.attendance import router as attendance_router
 from app.routes.employees import router as employees_router
+from app.routes.documents import router as documents_router
+from app.routes.dashboard import router as dashboard_router
 from app.routes.leave import router as leave_router
 from app.routes.payroll import router as payroll_router
 
@@ -13,6 +15,8 @@ app = FastAPI()
 app.include_router(auth_router)
 app.include_router(attendance_router)
 app.include_router(employees_router)
+app.include_router(documents_router)
+app.include_router(dashboard_router)
 app.include_router(leave_router)
 app.include_router(payroll_router)
 
@@ -26,6 +30,8 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:3000",
         "http://localhost:5173",
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:5173",
     ],
     allow_credentials=True,
     allow_methods=["*"],

@@ -20,6 +20,7 @@ import EmployeeProfile from './pages/employee/EmployeeProfile';
 import EmployeeAttendance from './pages/employee/EmployeeAttendance';
 import EmployeeLeave from './pages/employee/EmployeeLeave';
 import EmployeePayroll from './pages/employee/EmployeePayroll';
+import EmployeeDocuments from './pages/employee/EmployeeDocuments';
 
 import AdminDashboard from './pages/admin/AdminDashboard';
 import Employees from './pages/admin/Employees';
@@ -51,6 +52,7 @@ export default function App() {
         <Route path="/employee/attendance" element={<EmployeeAttendance />} />
         <Route path="/employee/leave" element={<EmployeeLeave />} />
         <Route path="/employee/payroll" element={<EmployeePayroll />} />
+        <Route path="/employee/documents" element={<EmployeeDocuments />} />
 
         {/* Admin / HR routes */}
         <Route path="/admin/dashboard" element={<AdminDashboard />} />
