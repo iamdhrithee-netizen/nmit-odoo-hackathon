@@ -20,9 +20,9 @@ export default function EmployeePayroll() {
   const [payroll, setPayroll] = useState(null);
   const [history, setHistory] = useState([]);
   useEffect(() => {
-    api.myPayroll().then((current) => {
+    Promise.all([api.myPayroll(), api.myPayrollHistory()]).then(([current, all]) => {
       setPayroll(current);
-      setHistory([current]);
+      setHistory(all);
     }).catch(() => {});
   }, []);
 

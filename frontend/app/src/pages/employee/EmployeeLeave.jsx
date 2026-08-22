@@ -25,15 +25,17 @@ export default function EmployeeLeave() {
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
   const [successMsg, setSuccessMsg] = useState('');
+  const [balance, setBalance] = useState({ total: 24, used: 0, remaining: 24 });
   useEffect(() => {
     api.myLeave().then(setLeaves).catch((error) => setLoadError(error.message));
+    api.leaveBalance().then(setBalance).catch(() => {});
   }, []);
 
   // Recompute pending count from the live list
   const summary = {
-    total: 24,
-    used: leaves.filter((l) => l.status === 'APPROVED').reduce((sum, l) => sum + daysBetween(l.start_date, l.end_date), 0),
-    remaining: Math.max(0, 24 - leaves.filter((l) => l.status === 'APPROVED').reduce((sum, l) => sum + daysBetween(l.start_date, l.end_date), 0)),
+    total: balance.total,
+    used: balance.used,
+    remaining: balance.remaining,
     pending: leaves.filter((l) => l.status === 'PENDING').length,
   };
 

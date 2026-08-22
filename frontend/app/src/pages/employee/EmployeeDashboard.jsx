@@ -50,6 +50,8 @@ export default function EmployeeDashboard() {
     checkOut: null,
     status: 'Not Checked In',
   });
+  const [dashboard, setDashboard] = useState(null);
+  useEffect(() => { api.employeeDashboard().then(setDashboard).catch(() => {}); }, []);
   useEffect(() => {
     api.todayAttendance().then((record) => {
       if (record) setToday({ checkIn: record.check_in, checkOut: record.check_out, status: record.status });
@@ -71,14 +73,15 @@ export default function EmployeeDashboard() {
     setToday((t) => ({ ...t, checkOut: record.check_out, status: record.status }));
   }
 
+  const attendance = dashboard?.attendance || myAttendanceSummary;
   const attendanceRate = Math.round(
-    (myAttendanceSummary.present /
+    (attendance.PRESENT ?? attendance.present) /
       Math.max(
         1,
-        myAttendanceSummary.present +
-          myAttendanceSummary.absent +
-          myAttendanceSummary.leave +
-          myAttendanceSummary.halfDay
+        (attendance.PRESENT ?? attendance.present) +
+          (attendance.ABSENT ?? attendance.absent) +
+          (attendance.LEAVE ?? attendance.leave) +
+          (attendance.HALF_DAY ?? attendance.halfDay)
       )) *
       100
   );
@@ -110,11 +113,11 @@ export default function EmployeeDashboard() {
           value={`${myLeaveSummary.remaining} days`}
           icon={<PlaneIcon size={18} />}
           tone="info"
-          trendLabel={`${myLeaveSummary.pending} pending request`}
+          trendLabel={`${dashboard?.pending_leave ?? myLeaveSummary.pending} pending request`}
         />
         <StatCard
           label="Working Days"
-          value={myAttendanceSummary.present + myAttendanceSummary.halfDay * 0.5}
+          value={(attendance.PRESENT ?? attendance.present) + (attendance.HALF_DAY ?? attendance.halfDay) * 0.5}
           icon={<BriefcaseIcon size={18} />}
           tone="success"
           trendLabel="in August"

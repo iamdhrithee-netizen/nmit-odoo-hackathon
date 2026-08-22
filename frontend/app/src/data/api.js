@@ -31,9 +31,9 @@ export const api = {
     method: 'POST',
     body: JSON.stringify({ email, password }),
   }),
-  signup: (email, password, role) => request('/api/auth/signup', {
+  signup: (email, password, role, profile = {}) => request('/api/auth/signup', {
     method: 'POST',
-    body: JSON.stringify({ email, password, role }),
+    body: JSON.stringify({ email, password, role, ...profile }),
   }),
   myProfile: () => request('/api/employees/me'),
   updateMyProfile: (updates) => request('/api/employees/me', {
@@ -60,10 +60,25 @@ export const api = {
     body: JSON.stringify({ admin_comment: comment }),
   }),
   myPayroll: () => request('/api/payroll/me'),
+  myPayrollHistory: () => request('/api/payroll/me/history'),
   allPayroll: () => request('/api/payroll'),
   updatePayroll: (employeeId, values) => request(`/api/payroll/${employeeId}`, {
     method: 'PATCH',
     body: JSON.stringify(values),
   }),
   allEmployees: () => request('/api/employees'),
+  deleteEmployee: (id) => request(`/api/employees/${id}`, { method: 'DELETE' }),
+  leaveBalance: () => request('/api/leave/me/balance'),
+  createEmployee: (employee) => request('/api/employees', {
+    method: 'POST',
+    body: JSON.stringify(employee),
+  }),
+  myDocuments: () => request('/api/documents/me'),
+  uploadDocumentReference: (document) => request('/api/documents/me', {
+    method: 'POST',
+    body: JSON.stringify(document),
+  }),
+  allDocuments: () => request('/api/documents'),
+  employeeDashboard: () => request('/api/dashboard/employee'),
+  adminDashboard: () => request('/api/dashboard/admin'),
 };

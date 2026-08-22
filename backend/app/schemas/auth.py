@@ -9,6 +9,9 @@ class SignupRequest(BaseModel):
     email: str
     password: str = Field(min_length=8, max_length=128)
     role: Role
+    first_name: str = "New"
+    last_name: str = "Employee"
+    phone: str | None = None
 
     @field_validator("email")
     @classmethod

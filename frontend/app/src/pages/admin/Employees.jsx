@@ -23,6 +23,7 @@ const emptyForm = {
   email: '',
   department: DEPARTMENTS[0],
   jobTitle: '',
+  password: '',
 };
 
 export default function Employees() {
@@ -64,30 +65,23 @@ export default function Employees() {
       nextErrors.email = 'Valid email required.';
     }
     if (!form.jobTitle.trim()) nextErrors.jobTitle = 'Required.';
+    if (form.password.length < 8) nextErrors.password = 'At least 8 characters required.';
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    // Demo only — later: POST /api/employees
-    setList((prev) => [
-      {
-        id: prev.length + 1,
-        employeeId: `EMP${String(prev.length + 1).padStart(3, '0')}`,
-        ...form,
-        phone: '—',
-        joiningDate: new Date().toISOString().slice(0, 10),
-        employmentType: 'Full-time',
-        manager: 'Priya Nair',
-        status: 'Active',
-        gender: 'Male',
-        address: '—',
-        salary: { basic: 45000, allowances: 15000, deductions: 7500 },
-        leaveBalance: { total: 24, used: 0 },
-        performance: 70,
-      },
-      ...prev,
-    ]);
-    setAddOpen(false);
-    setForm(emptyForm);
+    api.createEmployee({
+      email: form.email,
+      password: form.password,
+      first_name: form.firstName,
+      last_name: form.lastName,
+      department: form.department,
+      designation: form.jobTitle,
+      joining_date: new Date().toISOString().slice(0, 10),
+    }).then((created) => {
+      setList((prev) => [{ ...created, firstName: created.first_name, lastName: created.last_name, employeeId: created.employee_id, jobTitle: created.designation, status: created.employment_status }, ...prev]);
+      setAddOpen(false);
+      setForm(emptyForm);
+    }).catch((error) => setErrors({ form: error.message }));
   }
 
   return (
@@ -230,7 +224,14 @@ export default function Employees() {
                 value={form.jobTitle} onChange={(e) => update('jobTitle', e.target.value)} />
               {errors.jobTitle && <p className="error-text">{errors.jobTitle}</p>}
             </div>
+            <div className="field span-2">
+              <label htmlFor="ne-password">Temporary password</label>
+              <input id="ne-password" type="password" className={`input${errors.password ? ' invalid' : ''}`}
+                value={form.password} onChange={(e) => update('password', e.target.value)} />
+              {errors.password && <p className="error-text">{errors.password}</p>}
+            </div>
           </div>
+          {errors.form && <p className="error-text">{errors.form}</p>}
         </form>
       </Modal>
 

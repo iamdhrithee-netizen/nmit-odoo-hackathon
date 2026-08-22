@@ -36,8 +36,9 @@ def signup(request: SignupRequest, db: Session = Depends(get_db)) -> User:
         Employee(
             user_id=user.id,
             employee_id=employee_id,
-            first_name="New",
-            last_name="Employee",
+            first_name=request.first_name,
+            last_name=request.last_name,
+            phone=request.phone,
             department="Unassigned",
             designation="Employee",
             joining_date=date.today(),

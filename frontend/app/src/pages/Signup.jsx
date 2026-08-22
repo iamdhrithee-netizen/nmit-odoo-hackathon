@@ -64,7 +64,11 @@ export default function Signup() {
     if (Object.keys(nextErrors).length > 0) return;
 
     try {
-      await api.signup(form.email, form.password, form.role === 'Employee' ? 'EMPLOYEE' : 'HR');
+      await api.signup(form.email, form.password, form.role === 'Employee' ? 'EMPLOYEE' : 'HR', {
+        first_name: form.firstName,
+        last_name: form.lastName,
+        phone: form.phone,
+      });
       setSuccess(true);
       setTimeout(() => navigate('/login'), 1600);
     } catch (error) {
