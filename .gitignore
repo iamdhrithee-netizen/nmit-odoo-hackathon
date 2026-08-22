@@ -1,0 +1,6 @@
+﻿backend/venv/
+__pycache__/
+*.pyc
+backend/app/**/__pycache__/
+backend/dayflow.db
+.env
