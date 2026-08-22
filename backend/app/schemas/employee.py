@@ -23,7 +23,7 @@ class EmployeeResponse(BaseModel):
     email: str = Field(validation_alias=AliasPath("user", "email"))
     phone: str | None
     address: str | None
-    job_title: str | None
+    job_title: str | None = Field(validation_alias="designation", serialization_alias="job_title")
     department: str | None
     joining_date: date | None
-    profile_picture: str | None
+    profile_picture: str | None = Field(validation_alias="profile_picture_url", serialization_alias="profile_picture")

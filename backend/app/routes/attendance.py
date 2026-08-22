@@ -27,7 +27,7 @@ def check_in(
 
     attendance = Attendance(
         employee_id=employee.id,
-        date=today,
+        attendance_date=today,
         check_in=datetime.now(),
         status="PRESENT",
     )
@@ -69,7 +69,7 @@ def get_my_attendance(
         db.scalars(
             select(Attendance)
             .where(Attendance.employee_id == employee.id)
-            .order_by(Attendance.date.desc())
+            .order_by(Attendance.attendance_date.desc())
         ).all()
     )
 
@@ -96,10 +96,10 @@ def get_my_attendance_week(
             select(Attendance)
             .where(
                 Attendance.employee_id == employee.id,
-                Attendance.date >= week_start,
-                Attendance.date <= week_end,
+                Attendance.attendance_date >= week_start,
+                Attendance.attendance_date <= week_end,
             )
-            .order_by(Attendance.date)
+            .order_by(Attendance.attendance_date)
         ).all()
     )
 
@@ -109,7 +109,7 @@ def list_attendance(
     db: Session = Depends(get_db),
     _: User = Depends(require_roles("HR", "ADMIN")),
 ) -> list[Attendance]:
-    return list(db.scalars(select(Attendance).order_by(Attendance.date.desc())).all())
+    return list(db.scalars(select(Attendance).order_by(Attendance.attendance_date.desc())).all())
 
 
 def _employee_for_user(db: Session, user: User) -> Employee:
@@ -123,6 +123,6 @@ def _attendance_for_date(db: Session, employee_id: int, attendance_date: date) -
     return db.scalar(
         select(Attendance).where(
             Attendance.employee_id == employee_id,
-            Attendance.date == attendance_date,
+            Attendance.attendance_date == attendance_date,
         )
     )

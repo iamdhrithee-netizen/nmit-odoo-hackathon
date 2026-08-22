@@ -25,7 +25,7 @@ def submit_leave(
         leave_type=request.leave_type,
         start_date=request.start_date,
         end_date=request.end_date,
-        remarks=request.remarks,
+        reason=request.remarks,
         status="PENDING",
     )
     db.add(leave_request)
@@ -97,8 +97,8 @@ def _review_leave(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Leave request already reviewed")
 
     leave_request.status = decision
-    leave_request.admin_comment = review.admin_comment if review else None
-    leave_request.reviewed_at = datetime.now()
+    leave_request.review_comment = review.admin_comment if review else None
+    leave_request.updated_at = datetime.now()
     db.commit()
     db.refresh(leave_request)
     return leave_request

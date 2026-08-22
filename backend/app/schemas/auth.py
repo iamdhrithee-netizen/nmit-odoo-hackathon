@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import AliasPath, BaseModel, ConfigDict, Field, field_validator
 
 Role = Literal["EMPLOYEE", "HR", "ADMIN"]
 
@@ -33,7 +33,7 @@ class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    employee_id: str
+    employee_id: str = Field(validation_alias=AliasPath("employee", "employee_id"))
     email: str
     role: str
 

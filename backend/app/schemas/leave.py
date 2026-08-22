@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 LeaveType = Literal["PAID", "SICK", "UNPAID"]
 LeaveStatus = Literal["PENDING", "APPROVED", "REJECTED"]
@@ -27,13 +27,15 @@ class LeaveReview(BaseModel):
 
 
 class LeaveResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     employee_id: int
     leave_type: LeaveType
     start_date: date
     end_date: date
-    remarks: str | None
+    remarks: str | None = Field(validation_alias="reason", serialization_alias="remarks")
     status: LeaveStatus
-    admin_comment: str | None
+    admin_comment: str | None = Field(validation_alias="review_comment", serialization_alias="admin_comment")
     created_at: datetime
-    reviewed_at: datetime | None
+    updated_at: datetime

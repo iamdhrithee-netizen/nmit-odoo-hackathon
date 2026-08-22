@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class PayrollUpdate(BaseModel):
@@ -10,8 +10,12 @@ class PayrollUpdate(BaseModel):
 
 
 class PayrollResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     employee_id: int
+    month: int
+    year: int
     basic_salary: Decimal
     allowances: Decimal
     deductions: Decimal
