@@ -6,16 +6,30 @@
    - Full attendance table for the current month
    ============================================================ */
 
+import { useEffect, useState } from 'react';
 import Card from '../../components/Card';
 import StatCard from '../../components/StatCard';
 import StatusBadge from '../../components/StatusBadge';
 import DataTable from '../../components/DataTable';
 import { CheckCircleIcon, AlertCircleIcon, PlaneIcon, ClockIcon } from '../../components/Icons';
-import { myAttendance, myAttendanceSummary, weeklySummary, formatDate } from '../../data/mockData';
+import { api } from '../../data/api';
+import { formatDate } from '../../data/mockData';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export default function EmployeeAttendance() {
+  const [myAttendance, setMyAttendance] = useState([]);
+  const [loadError, setLoadError] = useState('');
+  useEffect(() => {
+    api.myAttendance().then(setMyAttendance).catch((error) => setLoadError(error.message));
+  }, []);
+  const myAttendanceSummary = {
+    present: myAttendance.filter((r) => r.status === 'PRESENT').length,
+    absent: myAttendance.filter((r) => r.status === 'ABSENT').length,
+    leave: myAttendance.filter((r) => r.status === 'LEAVE').length,
+    halfDay: myAttendance.filter((r) => r.status === 'HALF_DAY').length,
+  };
+  const weeklySummary = [];
   const now = new Date();
   const year = now.getFullYear();
   const month = now.getMonth();
@@ -26,7 +40,7 @@ export default function EmployeeAttendance() {
   const leadingBlanks = (firstDow + 6) % 7; // shift so Monday is first
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-  const attendanceByDate = Object.fromEntries(myAttendance.map((r) => [r.date, r]));
+  const attendanceByDate = Object.fromEntries(myAttendance.map((r) => [r.attendance_date || r.date, r]));
 
   const cells = [];
   for (let i = 0; i < leadingBlanks; i++) cells.push(null);
@@ -84,17 +98,17 @@ export default function EmployeeAttendance() {
                   'cal-day',
                   cell.weekend && 'weekend',
                   cell.isToday && 'today',
-                  cell.record?.status === 'Present' && 'present',
-                  cell.record?.status === 'Absent' && 'absent',
-                  cell.record?.status === 'Leave' && 'leave',
-                  cell.record?.status === 'Half Day' && 'half',
+                  cell.record?.status === 'PRESENT' && 'present',
+                  cell.record?.status === 'ABSENT' && 'absent',
+                  cell.record?.status === 'LEAVE' && 'leave',
+                  cell.record?.status === 'HALF_DAY' && 'half',
                 ]
                   .filter(Boolean)
                   .join(' ')}
               >
                 <span className="day-num">{cell.day}</span>
                 {cell.record && !cell.weekend && (
-                  <span className="day-status">{cell.record.status}</span>
+                  <span className="day-status">{cell.record.status.replace('_', ' ')}</span>
                 )}
               </div>
             )
@@ -106,17 +120,17 @@ export default function EmployeeAttendance() {
       <Card title="Attendance History" subtitle={`${formatDate(myAttendance[0]?.date)} – ${formatDate(todayISO)}`}>
         <DataTable
           columns={[
-            { key: 'date', label: 'Date', render: (r) => formatDate(r.date) },
-            { key: 'checkIn', label: 'Check In', render: (r) => r.checkIn || '—' },
-            { key: 'checkOut', label: 'Check Out', render: (r) => r.checkOut || '—' },
-            { key: 'hours', label: 'Hours' },
+            { key: 'date', label: 'Date', render: (r) => formatDate(r.attendance_date || r.date) },
+            { key: 'checkIn', label: 'Check In', render: (r) => r.check_in ? new Date(r.check_in).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—' },
+            { key: 'checkOut', label: 'Check Out', render: (r) => r.check_out ? new Date(r.check_out).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—' },
             { key: 'status', label: 'Status', render: (r) => <StatusBadge status={r.status} /> },
           ]}
           rows={[...myAttendance].reverse()}
-          rowKey={(r) => r.date}
+          rowKey={(r) => r.attendance_date || r.date}
           emptyTitle="No attendance yet this month"
         />
       </Card>
+      {loadError && <div className="banner banner-danger">{loadError}</div>}
     </>
   );
 }

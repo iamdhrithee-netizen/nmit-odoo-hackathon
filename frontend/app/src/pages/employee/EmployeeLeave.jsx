@@ -6,33 +6,35 @@
      (demo state — will become an API call later)
    ============================================================ */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Card from '../../components/Card';
 import Button from '../../components/Button';
 import Modal from '../../components/Modal';
 import StatusBadge from '../../components/StatusBadge';
 import DataTable from '../../components/DataTable';
 import { PlaneIcon } from '../../components/Icons';
-import {
-  myLeaveRequests,
-  myLeaveSummary,
-  LEAVE_TYPES,
-  formatDate,
-} from '../../data/mockData';
+import { formatDate } from '../../data/mockData';
+import { api } from '../../data/api';
 
-const emptyForm = { type: LEAVE_TYPES[0], startDate: '', endDate: '', reason: '' };
+const LEAVE_TYPES = ['PAID', 'SICK', 'UNPAID'];
 
 export default function EmployeeLeave() {
-  const [leaves, setLeaves] = useState(myLeaveRequests);
+  const [leaves, setLeaves] = useState([]);
+  const [loadError, setLoadError] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
   const [successMsg, setSuccessMsg] = useState('');
+  useEffect(() => {
+    api.myLeave().then(setLeaves).catch((error) => setLoadError(error.message));
+  }, []);
 
   // Recompute pending count from the live list
   const summary = {
-    ...myLeaveSummary,
-    pending: leaves.filter((l) => l.status === 'Pending').length,
+    total: 24,
+    used: leaves.filter((l) => l.status === 'APPROVED').reduce((sum, l) => sum + daysBetween(l.start_date, l.end_date), 0),
+    remaining: Math.max(0, 24 - leaves.filter((l) => l.status === 'APPROVED').reduce((sum, l) => sum + daysBetween(l.start_date, l.end_date), 0)),
+    pending: leaves.filter((l) => l.status === 'PENDING').length,
   };
 
   function update(field, value) {
@@ -52,27 +54,14 @@ export default function EmployeeLeave() {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    // Demo only — later this becomes POST /api/leaves
-    const days =
-      Math.round(
-        (new Date(form.endDate) - new Date(form.startDate)) / (1000 * 60 * 60 * 24)
-      ) + 1;
-
-    setLeaves((prev) => [
-      {
-        id: `LV-${200 + prev.length}`,
-        employeeId: 'EMP001',
-        ...form,
-        days,
-        status: 'Pending',
-        appliedOn: new Date().toISOString().slice(0, 10),
-      },
-      ...prev,
-    ]);
-
-    setModalOpen(false);
-    setForm(emptyForm);
-    setSuccessMsg('Leave application submitted! It is now pending approval.');
+    api.submitLeave({ leave_type: form.type, start_date: form.startDate, end_date: form.endDate, remarks: form.reason })
+      .then((created) => {
+        setLeaves((prev) => [created, ...prev]);
+        setModalOpen(false);
+        setForm(emptyForm);
+        setSuccessMsg('Leave application submitted! It is now pending approval.');
+      })
+      .catch((error) => setErrors({ form: error.message }));
   }
 
   return (
@@ -121,10 +110,10 @@ export default function EmployeeLeave() {
 
         <DataTable
           columns={[
-            { key: 'type', label: 'Type', render: (r) => <span className="cell-strong">{r.type}</span> },
-            { key: 'startDate', label: 'Start Date', render: (r) => formatDate(r.startDate) },
-            { key: 'endDate', label: 'End Date', render: (r) => formatDate(r.endDate) },
-            { key: 'days', label: 'Days' },
+            { key: 'type', label: 'Type', render: (r) => <span className="cell-strong">{r.leave_type}</span> },
+            { key: 'startDate', label: 'Start Date', render: (r) => formatDate(r.start_date) },
+            { key: 'endDate', label: 'End Date', render: (r) => formatDate(r.end_date) },
+            { key: 'days', label: 'Days', render: (r) => daysBetween(r.start_date, r.end_date) },
             { key: 'reason', label: 'Reason', render: (r) => <span className="cell-muted">{r.reason}</span> },
             { key: 'status', label: 'Status', render: (r) => <StatusBadge status={r.status} /> },
           ]}
@@ -134,6 +123,7 @@ export default function EmployeeLeave() {
           emptyDescription='Click "Apply for Leave" to create your first request.'
         />
       </Card>
+      {loadError && <div className="banner banner-danger">{loadError}</div>}
 
       {/* Apply modal */}
       <Modal
@@ -225,4 +215,8 @@ function BalanceCard({ label, value, unit, percent, tone }) {
       </div>
     </div>
   );
+}
+
+function daysBetween(start, end) {
+  return Math.round((new Date(end) - new Date(start)) / 86400000) + 1;
 }

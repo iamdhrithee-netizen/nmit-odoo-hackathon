@@ -6,7 +6,7 @@
    - Approvals update the table instantly (demo state)
    ============================================================ */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Card from '../../components/Card';
 import Button from '../../components/Button';
 import Modal from '../../components/Modal';
@@ -19,6 +19,7 @@ import {
   AlertCircleIcon,
 } from '../../components/Icons';
 import { allLeaveRequests as seedRequests, formatDate } from '../../data/mockData';
+import { api } from '../../data/api';
 
 export default function LeaveRequests() {
   const [requests, setRequests] = useState(seedRequests);
@@ -26,19 +27,19 @@ export default function LeaveRequests() {
   const [rejectReason, setRejectReason] = useState('');
   const [rejectError, setRejectError] = useState('');
   const [banner, setBanner] = useState('');
+  useEffect(() => { api.allLeave().then(setRequests).catch(() => {}); }, []);
 
   const counts = {
-    pending: requests.filter((r) => r.status === 'Pending').length,
-    approved: requests.filter((r) => r.status === 'Approved').length,
-    rejected: requests.filter((r) => r.status === 'Rejected').length,
+    pending: requests.filter((r) => r.status === 'PENDING').length,
+    approved: requests.filter((r) => r.status === 'APPROVED').length,
+    rejected: requests.filter((r) => r.status === 'REJECTED').length,
   };
 
   // Demo only — later: PATCH /api/leaves/:id with the new status
-  function approve(request) {
-    setRequests((prev) =>
-      prev.map((r) => (r.id === request.id ? { ...r, status: 'Approved' } : r))
-    );
-    setBanner(`✅ Approved ${request.name}'s ${request.type} (${request.days} day(s)).`);
+  async function approve(request) {
+    const updated = await api.approveLeave(request.id);
+    setRequests((prev) => prev.map((r) => (r.id === request.id ? updated : r)));
+    setBanner('Leave request approved.');
   }
 
   function openReject(request) {
@@ -52,13 +53,11 @@ export default function LeaveRequests() {
       setRejectError('Please provide a reason for rejection.');
       return;
     }
-    setRequests((prev) =>
-      prev.map((r) =>
-        r.id === rejecting.id ? { ...r, status: 'Rejected', reason: rejectReason } : r
-      )
-    );
-    setBanner(`❌ Rejected ${rejecting.name}'s request. Reason recorded.`);
-    setRejecting(null);
+    api.rejectLeave(rejecting.id, rejectReason).then((updated) => {
+      setRequests((prev) => prev.map((r) => (r.id === rejecting.id ? updated : r)));
+      setBanner('Leave request rejected.');
+      setRejecting(null);
+    }).catch((error) => setRejectError(error.message));
   }
 
   return (
@@ -81,11 +80,11 @@ export default function LeaveRequests() {
       <Card title="Leave Requests" subtitle="Approve or reject employee leave applications">
         <DataTable
           columns={[
-            { key: 'name', label: 'Employee', render: (r) => <span className="cell-strong">{r.name}</span> },
-            { key: 'type', label: 'Leave Type' },
-            { key: 'startDate', label: 'Start', render: (r) => formatDate(r.startDate) },
-            { key: 'endDate', label: 'End', render: (r) => formatDate(r.endDate) },
-            { key: 'days', label: 'Days' },
+            { key: 'name', label: 'Employee', render: (r) => <span className="cell-strong">Employee #{r.employee_id}</span> },
+            { key: 'type', label: 'Leave Type', render: (r) => r.leave_type },
+            { key: 'startDate', label: 'Start', render: (r) => formatDate(r.start_date) },
+            { key: 'endDate', label: 'End', render: (r) => formatDate(r.end_date) },
+            { key: 'days', label: 'Days', render: (r) => daysBetween(r.start_date, r.end_date) },
             { key: 'reason', label: 'Reason', render: (r) => <span className="cell-muted">{r.reason}</span> },
             { key: 'status', label: 'Status', render: (r) => <StatusBadge status={r.status} /> },
             {
@@ -93,7 +92,7 @@ export default function LeaveRequests() {
               label: 'Actions',
               align: 'right',
               render: (r) =>
-                r.status === 'Pending' ? (
+                r.status === 'PENDING' ? (
                   <span className="table-actions">
                     <Button variant="success" size="sm" onClick={() => approve(r)}>
                       Approve
@@ -149,4 +148,8 @@ export default function LeaveRequests() {
       </Modal>
     </>
   );
+}
+
+function daysBetween(start, end) {
+  return Math.round((new Date(end) - new Date(start)) / 86400000) + 1;
 }

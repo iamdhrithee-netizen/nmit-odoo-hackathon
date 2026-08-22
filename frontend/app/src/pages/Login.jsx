@@ -19,8 +19,9 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(true);
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
     // --- simple client-side validation ---
@@ -38,9 +39,15 @@ export default function Login() {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    // --- demo sign in (no backend) ---
-    signIn(role);
-    navigate(role === 'admin' ? '/admin/dashboard' : '/employee/dashboard');
+    setSubmitting(true);
+    try {
+      const user = await signIn(email, password);
+      navigate(user.userType === 'admin' ? '/admin/dashboard' : '/employee/dashboard');
+    } catch (error) {
+      setErrors({ form: error.message });
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -118,18 +125,16 @@ export default function Login() {
           </div>
 
           <Button type="submit" variant="primary" size="lg" block>
-            Sign In as {role === 'admin' ? 'HR / Admin' : 'Employee'}
+            {submitting ? 'Signing in…' : `Sign In as ${role === 'admin' ? 'HR / Admin' : 'Employee'}`}
           </Button>
+          {errors.form && <p className="error-text">{errors.form}</p>}
         </form>
 
         <p className="auth-switch">
           Don't have an account? <Link to="/signup">Create one</Link>
         </p>
 
-        <div className="demo-hint">
-          🧪 Demo mode — no backend is connected yet. Any valid email +
-          password works. Your teammate will plug in the real API later.
-        </div>
+        <div className="demo-hint">Demo account: maya.employee@example.com / DemoPass123!</div>
       </div>
     </div>
   );

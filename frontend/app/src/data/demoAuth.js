@@ -9,27 +9,21 @@
    Nothing else in the app needs to change.
    ============================================================ */
 
-import { currentEmployee, hrUser } from './mockData';
+import { api } from './api';
 
 const STORAGE_KEY = 'dayflow_demo_user';
 
 /**
- * Fake "sign in".
- * role: 'employee' | 'admin'
- * Returns the user object that pages will read.
+ * Sign in through FastAPI and store the access token/user for the dashboard.
  */
-export function signIn(role) {
-  const user =
-    role === 'admin'
-      ? { ...hrUser, userType: 'admin' }
-      : {
-          name: `${currentEmployee.firstName} ${currentEmployee.lastName}`,
-          role: currentEmployee.jobTitle,
-          email: currentEmployee.email,
-          employeeId: currentEmployee.employeeId,
-          userType: 'employee',
-        };
-
+export async function signIn(email, password) {
+  const result = await api.login(email, password);
+  const user = {
+    ...result.user,
+    name: result.user.email,
+    userType: result.user.role === 'EMPLOYEE' ? 'employee' : 'admin',
+  };
+  localStorage.setItem('dayflow_access_token', result.access_token);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
   return user;
 }
@@ -37,6 +31,7 @@ export function signIn(role) {
 /** Fake "sign out" — clears the stored user */
 export function signOut() {
   localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem('dayflow_access_token');
 }
 
 /** Returns the stored user, or null if not signed in */

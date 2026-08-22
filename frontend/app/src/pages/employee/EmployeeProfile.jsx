@@ -6,16 +6,30 @@
    - Salary summary        → read-only
    ============================================================ */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Card from '../../components/Card';
 import Avatar from '../../components/Avatar';
 import Button from '../../components/Button';
 import { EditIcon, MailIcon, PhoneIcon, MapPinIcon } from '../../components/Icons';
 import { currentEmployee, formatCurrency } from '../../data/mockData';
+import { api } from '../../data/api';
 
 export default function EmployeeProfile() {
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [profile, setProfile] = useState(null);
+  useEffect(() => {
+    api.myProfile().then((data) => {
+      setProfile(data);
+      setPersonal({
+        firstName: data.first_name,
+        lastName: data.last_name,
+        email: data.email,
+        phone: data.phone || '',
+        address: data.address || '',
+      });
+    }).catch(() => {});
+  }, []);
 
   // Local editable copy of the personal fields.
   // With a backend: load from GET /api/me, save with PUT /api/profile.
@@ -32,13 +46,15 @@ export default function EmployeeProfile() {
     setSaved(false);
   }
 
-  function handleSave(e) {
+  async function handleSave(e) {
     e.preventDefault();
+    await api.updateMyProfile({ first_name: personal.firstName, last_name: personal.lastName, phone: personal.phone, address: personal.address });
     setEditing(false);
     setSaved(true); // demo only — no API call yet
   }
 
   const fullName = `${personal.firstName} ${personal.lastName}`;
+  const employee = profile || currentEmployee;
   const salary = currentEmployee.salary;
   const net = salary.basic + salary.allowances - salary.deductions;
 
@@ -51,12 +67,12 @@ export default function EmployeeProfile() {
           <div>
             <h2 style={{ fontSize: 19, fontWeight: 800 }}>{fullName}</h2>
             <p className="muted small">
-              {currentEmployee.jobTitle} · {currentEmployee.department}
+              {employee.jobTitle || employee.designation} · {employee.department}
             </p>
             <div className="profile-meta-chips">
-              <span className="meta-chip">ID: {currentEmployee.employeeId}</span>
-              <span className="meta-chip">{currentEmployee.employmentType}</span>
-              <span className="meta-chip">Joined {currentEmployee.joiningDate}</span>
+              <span className="meta-chip">ID: {employee.employeeId || employee.employee_id}</span>
+              <span className="meta-chip">{employee.employmentType || employee.employment_status}</span>
+              <span className="meta-chip">Joined {employee.joiningDate || employee.joining_date}</span>
             </div>
           </div>
 

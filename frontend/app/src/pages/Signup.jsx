@@ -7,6 +7,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Button from '../components/Button';
+import { api } from '../data/api';
 
 const initialForm = {
   firstName: '',
@@ -24,6 +25,7 @@ export default function Signup() {
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
   const [success, setSuccess] = useState(false);
+  const [serverError, setServerError] = useState('');
 
   function update(field, value) {
     setForm((f) => ({ ...f, [field]: value }));
@@ -55,15 +57,19 @@ export default function Signup() {
     return e;
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     const nextErrors = validate();
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    // Demo only — a real app would POST this data to the backend.
-    setSuccess(true);
-    setTimeout(() => navigate('/login'), 1600);
+    try {
+      await api.signup(form.email, form.password, form.role === 'Employee' ? 'EMPLOYEE' : 'HR');
+      setSuccess(true);
+      setTimeout(() => navigate('/login'), 1600);
+    } catch (error) {
+      setServerError(error.message);
+    }
   }
 
   return (
@@ -83,6 +89,7 @@ export default function Signup() {
             ✅ Account created successfully! Taking you to sign in…
           </div>
         )}
+        {serverError && <div className="banner banner-danger" role="alert">{serverError}</div>}
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="form-grid">

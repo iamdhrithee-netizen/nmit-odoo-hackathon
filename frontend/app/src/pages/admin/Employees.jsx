@@ -6,7 +6,7 @@
    - Row click opens an employee detail modal
    ============================================================ */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Card from '../../components/Card';
 import Button from '../../components/Button';
 import Modal from '../../components/Modal';
@@ -15,6 +15,7 @@ import DataTable from '../../components/DataTable';
 import Avatar from '../../components/Avatar';
 import { SearchIcon, PlusIcon, UsersIcon } from '../../components/Icons';
 import { employees as seedEmployees, DEPARTMENTS } from '../../data/mockData';
+import { api } from '../../data/api';
 
 const emptyForm = {
   firstName: '',
@@ -33,6 +34,9 @@ export default function Employees() {
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
   const [selected, setSelected] = useState(null);
+  useEffect(() => {
+    api.allEmployees().then((data) => setList(data.map((emp) => ({ ...emp, firstName: emp.first_name, lastName: emp.last_name, employeeId: emp.employee_id, jobTitle: emp.designation, profilePicture: emp.profile_picture_url, status: emp.employment_status })))).catch(() => {});
+  }, []);
 
   // Apply search + filters
   const filtered = list.filter((emp) => {

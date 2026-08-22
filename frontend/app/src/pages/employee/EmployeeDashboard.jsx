@@ -7,7 +7,7 @@
    - Recent activity + Upcoming lists
    ============================================================ */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Card from '../../components/Card';
 import StatCard from '../../components/StatCard';
@@ -31,6 +31,7 @@ import {
   upcomingItems,
   getGreeting,
 } from '../../data/mockData';
+import { api } from '../../data/api';
 
 /* Soft background colors for activity icons */
 const ACTIVITY_TONES = {
@@ -49,18 +50,25 @@ export default function EmployeeDashboard() {
     checkOut: null,
     status: 'Not Checked In',
   });
+  useEffect(() => {
+    api.todayAttendance().then((record) => {
+      if (record) setToday({ checkIn: record.check_in, checkOut: record.check_out, status: record.status });
+    }).catch(() => {});
+  }, []);
 
   function nowTime() {
     const d = new Date();
     return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   }
 
-  function handleCheckIn() {
-    setToday({ checkIn: nowTime(), checkOut: null, status: 'Present' });
+  async function handleCheckIn() {
+    const record = await api.checkIn();
+    setToday({ checkIn: record.check_in, checkOut: record.check_out, status: record.status });
   }
 
-  function handleCheckOut() {
-    setToday((t) => ({ ...t, checkOut: nowTime(), status: 'Completed' }));
+  async function handleCheckOut() {
+    const record = await api.checkOut();
+    setToday((t) => ({ ...t, checkOut: record.check_out, status: record.status }));
   }
 
   const attendanceRate = Math.round(
