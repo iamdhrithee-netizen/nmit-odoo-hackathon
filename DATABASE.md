@@ -14,6 +14,19 @@ DB_USER=postgres
 DB_PASSWORD=<local PostgreSQL password>
 ```
 
+The backend reads these settings from `backend/.env` and builds the SQLAlchemy URL automatically:
+
+```powershell
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=dayflow
+DB_USER=postgres
+DB_PASSWORD=<local PostgreSQL password>
+JWT_SECRET=<long random secret>
+```
+
+Do not commit `backend/.env` or expose these values in logs. The password is intentionally omitted from source code.
+
 Keep the password in an uncommitted environment file. Never store it in source code or commit `.env`.
 
 ## Schema Files
@@ -167,4 +180,4 @@ No FastAPI routes, authentication implementation, JWT logic, or business logic a
 
 ## Demo Data
 
-The seed script creates four fake users, four employees, four attendance records, three leave requests, three payroll records, and three documents. All names, contact details, emails, URLs, and password hash values are demo-only.
+The seed script creates four fake users, four employees, four attendance records, three leave requests, three payroll records, and three documents. All names, contact details, emails, URLs, and password hash values are demo-only. Each seeded account uses the fake password `DemoPass123!`.

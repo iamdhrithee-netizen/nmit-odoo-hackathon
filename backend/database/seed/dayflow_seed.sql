@@ -1,12 +1,16 @@
--- Fake Dayflow demo data. Password values are bcrypt-format demo hashes only.
+-- Fake Dayflow demo data. Password values are scrypt hashes for DemoPass123! only.
 
 INSERT INTO users (email, password_hash, role, email_verified)
 VALUES
-    ('maya.employee@example.com', '$2b$12$demo.hash.for.maya.employee.only', 'EMPLOYEE', TRUE),
-    ('noah.employee@example.com', '$2b$12$demo.hash.for.noah.employee.only', 'EMPLOYEE', TRUE),
-    ('olivia.hr@example.com', '$2b$12$demo.hash.for.olivia.hr.only', 'HR', TRUE),
-    ('liam.admin@example.com', '$2b$12$demo.hash.for.liam.admin.only', 'ADMIN', TRUE)
-ON CONFLICT DO NOTHING;
+    ('maya.employee@example.com', 'scrypt$16384$8$1$7CctxnQuu0kHOXW7bmOrlA$bARyidZVmg1SzoA_ExKP-EDjflOGDMZfqkZRczB4TZWeWynp3uZ-VVHHY8wmE7q8wkUTf9--ECy5bNzRVbZ94Q', 'EMPLOYEE', TRUE),
+    ('noah.employee@example.com', 'scrypt$16384$8$1$7CctxnQuu0kHOXW7bmOrlA$bARyidZVmg1SzoA_ExKP-EDjflOGDMZfqkZRczB4TZWeWynp3uZ-VVHHY8wmE7q8wkUTf9--ECy5bNzRVbZ94Q', 'EMPLOYEE', TRUE),
+    ('olivia.hr@example.com', 'scrypt$16384$8$1$7CctxnQuu0kHOXW7bmOrlA$bARyidZVmg1SzoA_ExKP-EDjflOGDMZfqkZRczB4TZWeWynp3uZ-VVHHY8wmE7q8wkUTf9--ECy5bNzRVbZ94Q', 'HR', TRUE),
+    ('liam.admin@example.com', 'scrypt$16384$8$1$7CctxnQuu0kHOXW7bmOrlA$bARyidZVmg1SzoA_ExKP-EDjflOGDMZfqkZRczB4TZWeWynp3uZ-VVHHY8wmE7q8wkUTf9--ECy5bNzRVbZ94Q', 'ADMIN', TRUE)
+ON CONFLICT ((LOWER(email))) DO UPDATE
+SET password_hash = EXCLUDED.password_hash,
+    role = EXCLUDED.role,
+    email_verified = EXCLUDED.email_verified,
+    updated_at = CURRENT_TIMESTAMP;
 
 INSERT INTO employees (
     user_id, employee_id, first_name, last_name, phone, address,
