@@ -40,15 +40,12 @@ def update_payroll(
 
     payroll = db.scalar(select(Payroll).where(Payroll.employee_id == employee_id))
     if payroll is None:
-        payroll = Payroll(employee_id=employee_id)
+        payroll = Payroll(employee_id=employee_id, month=1, year=2026)
         db.add(payroll)
 
     payroll.basic_salary = updates.basic_salary
     payroll.allowances = updates.allowances
     payroll.deductions = updates.deductions
-    payroll.net_salary = (
-        updates.basic_salary + updates.allowances - updates.deductions
-    )
     db.commit()
     db.refresh(payroll)
     return payroll

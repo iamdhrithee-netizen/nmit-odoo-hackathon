@@ -76,4 +76,5 @@ def _employee_for_user(db: Session, user: User) -> Employee:
 
 def _apply_updates(employee: Employee, updates: EmployeeUpdate) -> None:
     for field, value in updates.model_dump(exclude_unset=True).items():
+        field = {"job_title": "designation", "profile_picture": "profile_picture_url"}.get(field, field)
         setattr(employee, field, value)

@@ -2,7 +2,6 @@ import base64
 import hashlib
 import hmac
 import json
-import os
 import secrets
 import time
 from collections.abc import Callable, Generator
@@ -11,12 +10,13 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.database import SessionLocal
 from app.models.user import User
 
-JWT_SECRET = os.getenv("JWT_SECRET", "dayflow-hackathon-secret")
+JWT_SECRET = settings.jwt_secret.get_secret_value()
 JWT_ALGORITHM = "HS256"
-JWT_EXPIRATION_SECONDS = 60 * 60 * 24
+JWT_EXPIRATION_SECONDS = settings.jwt_expiration_seconds
 security = HTTPBearer()
 
 

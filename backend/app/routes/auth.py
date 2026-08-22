@@ -1,4 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
+from datetime import date
+
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -18,11 +20,10 @@ def signup(request: SignupRequest, db: Session = Depends(get_db)) -> User:
 
     employee_id = _next_employee_id(db)
     user = User(
-        employee_id=employee_id,
         email=request.email,
         password_hash=hash_password(request.password),
         role=request.role,
-        is_verified=True,
+        email_verified=True,
     )
     db.add(user)
     try:
@@ -31,7 +32,17 @@ def signup(request: SignupRequest, db: Session = Depends(get_db)) -> User:
         db.rollback()
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already registered")
     db.refresh(user)
-    db.add(Employee(user_id=user.id, employee_id=employee_id))
+    db.add(
+        Employee(
+            user_id=user.id,
+            employee_id=employee_id,
+            first_name="New",
+            last_name="Employee",
+            department="Unassigned",
+            designation="Employee",
+            joining_date=date.today(),
+        )
+    )
     db.commit()
     return user
 
@@ -53,7 +64,7 @@ def login(request: LoginRequest, db: Session = Depends(get_db)) -> dict:
 
 
 def _next_employee_id(db: Session) -> str:
-    existing_ids = db.scalars(select(User.employee_id)).all()
+    existing_ids = db.scalars(select(Employee.employee_id)).all()
     numbers = [
         int(employee_id[3:])
         for employee_id in existing_ids
