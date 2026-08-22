@@ -82,7 +82,7 @@ export default function EmployeeDashboard() {
           (attendance.ABSENT ?? attendance.absent) +
           (attendance.LEAVE ?? attendance.leave) +
           (attendance.HALF_DAY ?? attendance.halfDay)
-      )) *
+      ) *
       100
   );
 
